@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Eyes Gang - CRM Collections</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -193,7 +196,7 @@ try{
     }
     sync('ok');
     if(!APP.ready){APP.ready=true;renderAll();}
-    else APP.render();
+    else { APP.render(); if(APP.tab!=='facturation') renders['facturation']?.(); }
   },err=>{sync('e','Erreur: '+err.code);APP.data=buildEmpty();APP.ready=true;renderAll();});
 }catch(e){sync('e','Erreur init');APP.data=buildEmpty();APP.ready=true;renderAll();}
 
@@ -227,7 +230,7 @@ upDate();setInterval(upDate,30000);
 
 // ===================== RENDER FUNCTIONS =====================
 
-function renderAll(){renderDash();renderEnvois();renderRetours();renderColl();renderAgents();renderFactu();}
+function renderAll(){renderDash();renderEnvois();renderRetours();renderColl();renderAgents();if(typeof renderFactu!=='undefined')renderFactu();}
 const renders={dashboard:renderDash,envois:renderEnvois,retours:renderRetours,collections:renderColl,agents:renderAgents,facturation:renderFactu};
 
 // --- DASHBOARD ---
@@ -837,7 +840,7 @@ function renderFactu(){
       if(!entry){entry={id:uid(),agent,mois:m,annee:y,caht:0,fraisPort:0,autresFrais:0,autresFraisNote:''};APP.data.facturation.push(entry);}
       entry[field]=val;
       save();
-      renderFactu();
+      renderFactu(); // recalcule tout (incl. Leslie 2% Sami/PA)
     });
   });
 }
